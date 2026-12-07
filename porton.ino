@@ -24,7 +24,6 @@ void setup(){
   pinMode(SENSOR_PIN, INPUT_PULLUP);
   pinMode(LED_BUILTIN, OUTPUT);
 
-  //attachInterrupt(SENSOR_PIN, Movimiento,CHANGE);
   attachInterrupt(digitalPinToInterrupt(SENSOR_PIN), movimiento, CHANGE);
 
   myBot.wifiConnect(ssid, pass);
@@ -50,36 +49,17 @@ void loop(){
     int actual = millis() / 1000;
 
     if (actual >= milisanteriores){
-      if(activo == true){
-        envioMensaje();  
-        }
-      }
+      envioMensaje();
+    }
     
   }
 
   if (myBot.getNewMessage(msg)) {
 
-    Serial.print("Mensaje recibido -> ");
-    Serial.println(msg.text);
-    
     if (msg.messageType == CTBotMessageText){
-      
       if (msg.text.equalsIgnoreCase("estadoPorton")){
-          envioEstadoPorton();
+        envioEstadoPorton();
       }
-      
-      if (msg.text.equalsIgnoreCase("cambiarEstado")){
-
-          if(activo == true){
-             activo = false;
-             myBot.sendMessage(id, " ** Mensajes desactivados ** ");
-           }else{
-             activo = true;
-             myBot.sendMessage(id, " ** Mensajes activados ** ");
-          }
-           
-      }
-      
     }
 
 
@@ -87,7 +67,7 @@ void loop(){
 
 } //FIN LOOP
 
-ICACHE_RAM_ATTR void movimiento(){
+void movimiento(){
   int sensor = digitalRead(SENSOR_PIN);
   if (sensor == HIGH && BanderaSensor == 0){
 
@@ -96,7 +76,7 @@ ICACHE_RAM_ATTR void movimiento(){
     Serial.print("millis : ");
     Serial.println(milisanteriores);
     BanderaSensor = 1;
-    milisanteriores = millis() / 1000 + 180;
+    milisanteriores = millis() / 1000 + 10;
     delay(1500);
 
   }
@@ -104,6 +84,7 @@ ICACHE_RAM_ATTR void movimiento(){
 
     BanderaPortonAbierto = true;
     BanderaSensor = 1;
+    Serial.println("Entro");
 
   }
   else {
@@ -119,7 +100,7 @@ void envioMensaje(){
 
   Serial.println("Enviando Mensaje.....");
   BanderaPortonAbierto = false;
-  myBot.sendMessage(id, "!!! PORTON ABIERTO !!!");
+  // myBot.sendMessage(id, "!!! PORTON ABIERTO !!!");
   Serial.println("Mensaje Enviado");
   Serial.println(" ");
   BanderaSensor = 0;
@@ -131,9 +112,10 @@ void envioEstadoPorton(){
 
   int sensor = digitalRead(SENSOR_PIN);
   Serial.print("Respondiendo el porton esta  -> ");
-  if(sensor == HIGH){  myBot.sendMessage(id, pa); Serial.print(" Abierto "); } else { myBot.sendMessage(id, pc); Serial.print(" Cerrado ");}
+  if(sensor){  myBot.sendMessage(id, pa); Serial.print(" Abierto "); } else { myBot.sendMessage(id, pc); Serial.print(" Cerrado ");}
   Serial.println(" ");
   Serial.println("Mensaje Enviado");
   Serial.println(" ");
-  return;
+
 } // FIN ENVIO ESTADO PORTON
+
